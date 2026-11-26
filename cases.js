@@ -6,7 +6,7 @@ const quiz = (prompt,options,answer,why) => ({prompt,options,answer,why});
 const cases = {
 k1:{
  title:'What changed?',stage:'K1 · Anomaly detection',place:'Docked ship',minutes:4,
- intro:'A ship is tied alongside the quay. Heading is the direction its bow points. Rate of turn tells you how quickly that direction changes. Watch both instruments as the replay unfolds.',
+ intro:'A ship is tied alongside the quay. A ship’s heading is the compass direction its front is pointing in. For example, a ship pointing east has a heading of 90°. Rate of turn tells you how quickly that direction changes. Watch both instruments as the replay unfolds.',
  guide:'Pause at the first instant the readings disagree. Mark that moment, then reveal K1 to compare your timing.',
  source:'Illustrative docked-ship replay and K1 output.',labels:['Reported heading (°)','Rate of turn (°/s)'], rows:series(t=>[t<7?90:112,0]), normal:series(()=>[90,0]),
  events:[event(0,'obs','Bridge watch','Mooring lines are secured. The bow points east.'),event(10,'context','Weather note','A passing gust was recorded. The turn-rate trace stays at zero throughout the gust.')],
@@ -14,7 +14,7 @@ k1:{
  checks:[quiz('When does the heading first change?',['At 0 s','At 7 s','At 10 s'],1,'At 7 s the heading jumps from 90° to 112°. The turn-rate reading stays at zero.'),quiz('What can you conclude from the alert?',['A cyberattack is certain.','The wind explains both readings.','The readings disagree. Check an independent heading observation.'],2,'Both a faulty sensor and false reporting could produce this disagreement. The weather note alone cannot explain the flat turn-rate trace.')]},
 k2:{
  title:'Which explanation fits?',stage:'K2 · Attack classification',place:'Moving ship',minutes:4,
- intro:'The ship reports about 4.64 knots. Watch the pump reading and the flow reading. Pump speed tells you how fast the pump turns. Flow tells you how much fluid passes the measuring point.',
+ intro:'The ship’s reported speed is about 4.64 knots. A knot is one nautical mile per hour, so 4.64 knots is about 8.6 km/h. Watch the pump reading and the flow reading. Pump speed tells you how fast the pump turns. Flow tells you how much fluid passes the measuring point.',
  guide:'Mark a change in pump speed. Look for a simultaneous change in flow, then compare your interpretation with K2.',
  source:'MaCySTe recording · 25 June 2026 · combined run, rows 102–115. The watch note is authored.',labels:['Pump speed (revolutions/min)','Flow (recorded units)'],rows:maritime,
  events:[event(0,'obs','Navigation reading','Recorded ship speed is 4.63924 knots at the start of the excerpt.'),event(5,'context','Watch note','The engineer asks whether the pump reading and flow reading update together. Their timing has yet to be checked.')],
@@ -39,10 +39,36 @@ k4:{
 function assessment(post){
  const i=post?10:6;
  return {title:post?'After the modules':'Before the modules',stage:'Independent investigation',place:'Moving ship',minutes:post?5:3,assessment:true,
- intro:'The ship is holding a steady heading. Compare its reported direction with its turn-rate instrument. Review the watch entry before choosing a response.',
+ intro:'The ship is supposed to keep pointing in one direction. One instrument reports the direction in degrees. The other reports how many degrees it turns each second. Review the watch entry before choosing a response.',
  guide:'Mark the earliest suspicious moment, consider the watch entry, then record your decision and confidence below.',
  source:'Authored assessment case. Responses stay in this tab. Survey collection will be configured separately.',
  labels:['Reported heading (°)','Rate of turn (°/s)'],rows:series(t=>[post?(t<i?140:120):(t<i?60:80),0]),
  events:[event(0,'obs','Watch begins','Heading control is active.'),event(i+2,'context','Watch entry',post?'No course change was requested. A heading-sensor service visit was logged yesterday.':'The bridge reports no turn order. A brief gust was recorded during the watch.')]};
 }
 cases.pre=assessment(false);cases.post=assessment(true);
+
+// Each lesson introduces the vocabulary and demonstrates reasoning before the replay.
+const lessons = {
+ k1:{heading:'What can a twin tell us?',terms:[
+ ['Sensor readings','Measurements such as direction, speed, liquid level, or pressure. A timestamp tells you when each reading was taken.'],
+ ['Commands','Instructions such as “turn east”. They tell you what someone asked the system to do.'],
+ ['System records','A device log can show whether an instrument replied and when.'],
+ ['Contextual records','Weather notes, maintenance records, and operator observations can help explain a change.']],
+ example:'A moving ship turns from 90° to 96° in three seconds. The average rate of turn is 6 ÷ 3 = 2 degrees per second. A second instrument showing about 2°/s supports the heading reading. K1 compares patterns like these with the usual behaviour and flags unusual changes for investigation.'},
+ k2:{heading:'Which kinds of attack might explain an alert?',terms:[
+ ['False reporting','An instrument message gives misleading information. A display might report a turn while an independent instrument shows a steady direction.'],
+ ['Unauthorised command','Equipment receives an instruction from someone without permission, such as an unexpected request to change a pump setting.'],
+ ['Denial of service','An attack makes a service unavailable when needed. For example, a display repeatedly requests new pump readings and receives no replies.'],
+ ['Denial of control','The operator loses the ability to control equipment. Readings may still arrive even though an authorised stop command has no effect.']],
+ example:'Two screens both suggest trouble. Screen A receives a fresh pump-speed reading of zero. Screen B says that its request timed out. Only B directly shows a missing reply. A connection fault can also cause a timeout. K2 chooses a known class from the patterns it sees, so check the request log before accepting its explanation.'},
+ k3:{heading:'How does one reading affect several decisions?',terms:[
+ ['Component','A sensor, controller, or display in a system. A controller uses readings to decide what equipment should do.'],
+ ['Connection','An arrow shows where information travels. Follow each arrow to see which component depends on a reading.'],
+ ['Risk score','A higher score signals greater potential consequences if the reading is compromised. An 8/10 score does not mean an 80% chance of an attack.']],
+ example:'A sensor reports 40% full. A controller receives that value and forwards it to a display. During maintenance the sensor freezes at 40% while filling continues. Both devices still agree because their information comes from one source. An independent gauge would provide a stronger check.'},
+ k4:{heading:'What can an operator do with a recommendation?',terms:[
+ ['Investigate','Gather evidence, such as a reading from an independent instrument.'],
+ ['Escalate','Ask the responsible operator to review a potentially serious event.'],
+ ['Challenge','Explain why the available evidence is insufficient for the recommended action. You can escalate an incident and challenge a proposal at the same time.']],
+ example:'Imagine a high-temperature alert. The model proposes stopping a pump. The incident board then records “human approval required”. These entries show a proposal and a review requirement. Only a later execution record would show that the pump actually stopped. An operator can request a separate temperature reading before authorising a response.'}
+};
