@@ -57,7 +57,7 @@ function chart(c,s){
 }
 function investigation(k){
  const c=cases[k],s=state[k]??={i:0,mark:null,ai:false,compare:false,answers:{},checked:{},asset:0,reason:'',decision:'',confidence:'',feedback:''};
- return `<p class="tag">Step ${sequence.indexOf(k)+1} of 6 · ${c.stage} · ${c.place} · ${c.minutes} min</p><h1>${c.title}</h1><p>${c.intro}</p>${lessons[k]?teach(k):''}<div class="course-layout"><div class="instrument-column"><section class="scope"><h2>Instrument replay</h2><div id="plot"></div><label for="time">Shared time marker · <output id="timevalue"></output></label><input id="time" type="range" min="0" max="${c.rows.length-1}" value="${s.i}"><div class="controls">${button('back','← Step')}${button('play','Play')}${button('step','Step →')}${button('mark','Mark this moment')}</div>${c.normal?'<label><input id="ref" type="checkbox"> Compare with normal (dashed line)</label>':''}<small id="marked"></small></section><p class="mini">${c.source}</p></div><div class="work-column"><section class="box"><h2>Incident history</h2><p>${c.guide}</p><div class="board" id="board"></div>${c.assessment?'':button('reveal','Reveal AI output')}<div id="model"></div></section>${k==='k3'?network():''}<div class="mobile-review scope"><h3>Evidence for your answer</h3><div id="reviewPlot"></div><label>Review time · <output id="reviewValue"></output><input id="reviewTime" type="range" min="0" max="${c.rows.length-1}" value="${s.i}"></label>${button('reviewMark','Mark this moment')}</div>${c.assessment?form(c,s):checks(c,s)}</div></div><div id="syncStatus" aria-live="polite"></div><div class="footnav">${go('home','Course home')}${c.assessment?'':'<span id="advance"></span>'}</div>`;
+ return `<p class="tag">Step ${sequence.indexOf(k)+1} of 6 · ${c.stage} · ${c.place} · ${c.minutes} min</p><h1>${c.title}</h1><p>${c.intro}</p>${lessons[k]?teach(k)+moduleChecklist():''}<div class="course-layout"><div class="instrument-column"><section class="scope"><h2>Instrument replay</h2><div id="plot"></div><label for="time">Shared time marker · <output id="timevalue"></output></label><input id="time" type="range" min="0" max="${c.rows.length-1}" value="${s.i}"><div class="controls">${button('back','← Step')}${button('play','Play')}${button('step','Step →')}${button('mark','Mark this moment')}</div>${c.normal?'<label><input id="ref" type="checkbox"> Compare with normal (dashed line)</label>':''}<small id="marked"></small></section><p class="mini">${c.source}</p></div><div class="work-column"><section class="box"><h2>Incident history</h2><p>${c.guide}</p><div class="board" id="board"></div>${c.assessment?'':button('reveal','Reveal AI output')}<div id="model"></div></section>${k==='k3'?network():''}<div class="mobile-review scope"><h3>Evidence for your answer</h3><div id="reviewPlot"></div><label>Review time · <output id="reviewValue"></output><input id="reviewTime" type="range" min="0" max="${c.rows.length-1}" value="${s.i}"></label>${button('reviewMark','Mark this moment')}</div>${c.assessment?form(c,s):checks(c,s)}</div></div><div id="syncStatus" aria-live="polite"></div><div class="footnav">${go('home','Course home')}${c.assessment?'':forwardControl(k)}</div>`;
 }
 function network(){return `<section class="box"><h2>Follow the level signal</h2><p>Select a component to inspect its dependency. Arrows show the direction of information.</p><div class="flow">${button('sensor','Level sensor')} → ${button('controller','Controller')} → ${button('display','Operator display')}</div><p class="note" id="asset"></p></section>`}
 function checks(c,s){return `<section class="box"><h2>Self-check</h2>${c.checks.map((q,j)=>`<fieldset><legend>${j+1}. ${q.prompt}</legend>${q.options.map((o,i)=>`<label><input type="radio" name="q${j}" value="${i}" ${s.answers[j]===i?'checked':''}> ${o}</label>`).join('')}${button('check'+j,'Check answer')}<div aria-live="polite" id="result${j}"></div></fieldset>`).join('')}</section>`}
@@ -67,7 +67,7 @@ function stop(){clearTimeout(timer);timer=null;if($('play'))$('play').textConten
 function attach(k){
  const c=cases[k],s=state[k];
  function refresh(){
-  if(!c.assessment){s.inspected ||= s.i>0;s.sawAI ||= s.ai && s.i>=c.aiAt;}
+  if(!c.assessment){s.sawAI ||= s.ai && s.i>=c.aiAt;}
   const r=c.rows[s.i];$('time').value=s.i;$('plot').innerHTML=chart(c,s);$('timevalue').textContent=r[0]+' s';$('reviewPlot').innerHTML=$('plot').innerHTML;$('reviewTime').value=s.i;$('reviewValue').textContent=r[0]+' s';$('back').disabled=s.i===0;$('step').disabled=s.i===c.rows.length-1;
   $('marked').textContent=s.mark===null?'No moment marked.':'Your marker · '+c.rows[s.mark][0]+' s';
   const items=c.events.filter(e=>e.i<=s.i).map(e=>({...e,t:c.rows[e.i][0]}));
@@ -81,7 +81,7 @@ function attach(k){
    const max=k==='k1'?1:10;
    meter=`<label>${k==='k1'?'Example anomaly score':k==='k3'?'Example network risk':'Logged severity'} · ${value}/${max} <meter min="0" max="${max}" value="${value}"></meter></label>`;
   }
-  $('model').innerHTML=s.ai?`<p class="note">${c.ai(r)}</p>${meter}`:'';$('reveal').textContent=s.ai?'Hide AI output':'Reveal AI output'}
+  $('model').innerHTML=s.ai?`<p class="note">${c.ai(r)}</p>${meter}${!s.sawAI?' <small>Keep the AI output open and move forward to see its finding.</small>':''}`:'';$('reveal').textContent=s.ai?'Hide AI output':'Reveal AI output'}
   if(!c.assessment)evaluateModule(k,s);
  }
  function move(i){stop();s.i=i;refresh()}
@@ -91,22 +91,41 @@ function attach(k){
  if($('ref')){$('ref').checked=s.compare;$('ref').onchange=e=>{s.compare=e.target.checked;refresh()}}
  if($('reveal'))$('reveal').onclick=()=>{s.ai=!s.ai;refresh()};
  if(k==='k3'){const names=['sensor','controller','display'],info=['Level sensor · reports liquid level to the controller. A held value can still look plausible.','Controller · uses the reported level when deciding whether filling should continue.','Operator display · shows the value received through the controller. Seeing the same value here does not give a second independent measurement.'];function select(i){s.asset=i;$('asset').textContent=info[i];names.forEach((x,j)=>$(x).setAttribute('aria-pressed',i===j))}names.forEach((x,i)=>$(x).onclick=()=>select(i));select(s.asset)}
+ if(!c.assessment)$('forward').onclick=()=>{if(Number(k.slice(1))<=completedCount())location.hash=k==='k4'?'post':'k'+(Number(k.slice(1))+1)};
  if(c.assessment){['decision','confidence','reason','feedback'].forEach(id=>{if($(id)){$(id).value=s[id];$(id).oninput=e=>s[id]=e.target.value}});$('review').onclick=()=>{if(s.mark===null||!s.decision||!s.reason.trim()||!s.confidence){
  $('assessmentStatus').textContent='Mark a moment, choose a response, explain your evidence, and select your confidence.';
  return;
  }
  $('assessmentStatus').textContent='Saving this step…';finishStep(sequence.indexOf(k)+1);
  }}
- else c.checks.forEach((q,j)=>{const result=$('result'+j);function show(){result.innerHTML=s.checked[j]?`<p class="feedback">${s.answers[j]===q.answer?'Correct. ':'Review the evidence. '}${q.why}</p>`:''}document.querySelectorAll(`[name="q${j}"]`).forEach(n=>n.onchange=()=>{s.answers[j]=+n.value;s.checked[j]=false;show()});$('check'+j).onclick=()=>{if(s.answers[j]===undefined){result.textContent='Select an answer first.';return}s.checked[j]=true;show();evaluateModule(k,s)};show()});
+ else c.checks.forEach((q,j)=>{const result=$('result'+j);function show(){result.innerHTML=s.checked[j]?`<p class="feedback">${s.answers[j]===q.answer?'Correct. ':'Review the evidence. '}${q.why}</p>`:''}document.querySelectorAll(`[name="q${j}"]`).forEach(n=>n.onchange=()=>{s.answers[j]=+n.value;s.checked[j]=false;show();evaluateModule(k,s)});$('check'+j).onclick=()=>{if(s.answers[j]===undefined){result.textContent='Select an answer first.';return}s.checked[j]=true;show();evaluateModule(k,s)};show()});
  refresh();
 }
 function teach(k){
  const l=lessons[k];
  return `<section class="box lesson"><p class="tag">Learn first</p><h2>${l.heading}</h2><dl>${l.terms.map(([t,v])=>`<dt>${t}</dt><dd>${v}</dd>`).join('')}</dl><h3>Worked example</h3><p>${l.example}</p></section><h2 class="investigate">Try the investigation</h2>`;
 }
+function moduleChecklist(){
+ return `<section class="module-checklist" aria-labelledby="checklist-heading"><h3 id="checklist-heading">To unlock the next step</h3><ul>
+ <li><span class="tick" id="tickMark"></span><span><strong>Mark a moment.</strong> Choose a time on the replay and select <b>Mark this moment</b>.</span></li>
+ <li><span class="tick" id="tickAI"></span><span><strong>View the AI finding.</strong> Select <b>Reveal AI output</b> and play or step forward to the incident.</span></li>
+ <li><span class="tick" id="tickChecks"></span><span><strong>Complete both self-checks.</strong> Choose an answer and select <b>Check answer</b> for each question. <small id="checksDone"></small></span></li>
+ </ul></section>`;
+}
+function forwardControl(k){
+ const n=Number(k.slice(1));
+ const label=n===4?'Continue to After the modules':'Continue to K'+(n+1);
+ return `<span id="advance"><small aria-live="polite" id="requirementsDone"></small><button type="button" id="forward" class="btn primary" disabled>${label} →</button></span>`;
+}
+function requirements(k,s){
+ const total=cases[k].checks.length;
+ const checked=cases[k].checks.filter((_,j)=>s.checked[j]).length;
+ const items=[s.mark!==null,Boolean(s.sawAI),checked===total];
+ return {items,checked,total,count:items.filter(Boolean).length};
+}
 function evaluateModule(k,s){
  const n=Number(k.slice(1));
- if(!busy && !syncError && !courseProgress.pending && n===finishedSteps() && s.inspected && s.sawAI && cases[k].checks.every((_,j)=>s.checked[j])){
+ if(!busy && !syncError && !courseProgress.pending && n===finishedSteps() && requirements(k,s).count===3){
   finishStep(n+1);
  }
  updateProgressUI();
@@ -121,7 +140,18 @@ function updateProgressUI(){
  const advance=$('advance');
  if(advance && /^k[1-4]$/.test(route)){
   const n=Number(route.slice(1));
-  advance.innerHTML=n<=completedCount()?go(n===4?'post':'k'+(n+1),n===4?'Continue to step 6 · After the modules →':'Continue to K'+(n+1)+' →','btn primary'):'<small>Inspect the replay, reveal the AI at the incident, and submit both self-checks to finish.</small>';
+  const saved=n<=completedCount();
+  const req=requirements(route,state[route]);
+  ['tickMark','tickAI','tickChecks'].forEach((id,i)=>{
+   const done=saved||req.items[i];
+   $(id).textContent=done?'✓':'○';
+   $(id).setAttribute('role','img');
+   $(id).setAttribute('aria-label',done?'Complete':'Pending');
+  });
+  $('checksDone').textContent=(saved?req.total:req.checked)+' of '+req.total+' checked';
+  const label=(saved?3:req.count)+' of 3 complete';
+  if($('requirementsDone').textContent!==label)$('requirementsDone').textContent=label;
+  $('forward').disabled=!saved;
  }
  if($('homeCount') && Number($('homeCount').dataset.count)!==finishedSteps())render();
  if($('locked') && !isLocked(route))render();
