@@ -1,77 +1,39 @@
-# Cyber Twin Lab · Can you trust the instruments?
-
-A self-guided course in spotting unusual instrument readings and judging AI recommendations. Learners investigate a docked ship, a moving ship, and a chemical plant using secondary-school mathematics. The course and pilot activities are designed to fit within 30 minutes.
+# Cyber Twin Lab · course-v4
 
 [Open the course](https://cybertwin-security.github.io/)
 
-## The five core site files
+Six browser activities explore how to evaluate measurements, classifications and response recommendations. Allow about 30 minutes. There is no time limit.
 
-Upload the entire extracted package to the repository root. The five core site files and their roles are listed below.
+1. Before the modules · introductory judgement, written reason and confidence.
+2. K1 · compare a docked ship’s heading and turn rate.
+3. K2 · interpret a recorded maritime discrepancy and decide what could corroborate it.
+4. K3 · compare the reference trace, inspect each component, then trace a second measurement.
+5. K4 · review a recorded recommendation and reconsider a separate temperature incident.
+6. After the modules · justify an independent judgement and record confidence.
 
-| File | What it is | What it does |
-| --- | --- | --- |
-| [index.html](index.html) | The page the browser opens first | Provides the page structure and persistent navigation. Loads the stylesheet, then the recorded data, case definitions, and application code in that order. |
-| [style.css](style.css) | The site's stylesheet | Controls the layout, typography, instrument panels, colour-coded incident entries, and keyboard focus indicators. Adapts the layout for smaller screens. |
-| [records.js](records.js) | The recorded evidence | Stores the maritime excerpt used in K2 and the plant excerpt used in K4. The maritime rows contain elapsed time, pump speed, flow, and classifier output. The plant rows contain elapsed time, pressure, detector mismatch, severity, and the logged action. |
-| [cases.js](cases.js) | The teaching content | Defines the four investigations and the independent pre- and post-tasks. Connects recorded excerpts to their cases and supplies illustrative traces, contextual notes, self-check questions, answers, and feedback. Edit this file to revise a lesson or question. |
-| [app.js](app.js) | The interactive course application | Builds the home page, module views, and sources page. Draws the compass and plots, synchronises the time marker, runs the replay controls, displays incident history and AI outputs, and handles self-checks and practice responses. |
+## Assessment and review
 
-## Course sequence
+Complete all activities. Each of K1–K4 requires five checked answers and at least four correct in that module. Retry individual questions as often as needed. Changing a choice requires checking it again. The checklist shows outstanding work. A saved marker receives guidance. Written responses are compulsory and ungraded. Compare your reasoning with one possible interpretation. Use Continue to save each step.
 
-| Stage | Learner activity |
-| --- | --- |
-| [Before the modules](https://cybertwin-security.github.io/#pre) | Inspect an unfamiliar incident, mark the first suspicious moment, and explain a decision. |
-| [K1 · Anomaly detection](https://cybertwin-security.github.io/#k1) | Compare heading and turn rate on a docked ship, then reveal the illustrative detector alert. |
-| [K2 · Attack classification](https://cybertwin-security.github.io/#k2) | Compare recorded pump speed and flow on a moving ship, then assess the classifier's proposed explanation. |
-| [K3 · Network risk assessment](https://cybertwin-security.github.io/#k3) | Trace a disputed tank-level reading through a simplified plant network and identify who relies on it. |
-| [K4 · Response recommendation](https://cybertwin-security.github.io/#k4) | Inspect a recorded plant incident and distinguish the model's proposed action from the logged requirement for human approval. |
-| [After the modules](https://cybertwin-security.github.io/#post) | Investigate a fresh case, justify a response, and reflect on confidence. |
+After step six, open Course notes from the header, course home or certificate. Each expandable lesson includes teaching material, a worked example and assessment explanations. Completed steps are available for practice from home. Repeating a step preserves credit and the award date. Return in the same browser profile on the same site to recover progress. A private window, cleared site data, or a different device may start a new session. Print the certificate or save it as a PDF for a personal copy.
 
-## Evidence and pilot status
+## Deployment
 
-K2 and K4 replay excerpts from the MaCySTe maritime and GRFICSv3 chemical-plant experiments. K1 and K3 use authored examples. Each module identifies the origin of its readings and contextual notes. The sources page links to the upstream repositories and the exact recorded excerpts. [Sources and digital twins](https://cybertwin-security.github.io/#sources)
+Run the separate cyber-twin-v4.sql once as project owner in the existing Supabase project's SQL Editor before publishing. Anonymous sign-ins and the Data API for public functions must be enabled. Use the existing public project URL and publishable key in config.js. Never add a secret or service-role key. Deploy the contents of this directory to the GitHub Pages publishing root. No build is required. Keep the SQL outside the public site.
 
+The new public.course_step_v4 function uses a dedicated cyber_twin_v4.progress table. The pilot records and pilot function are independent. Step zero reads progress. Steps 1–6 advance in sequence. The database validates the authenticated session and step order. Repeated requests are idempotent. A failed save offers Retry. Step five marks all four modules passed and step six marks full course completion. Run the final SELECT in the supplied SQL to see both counts. Counts include testing in the connected project and represent anonymous browser sessions. They do not establish unique identities.
 
-## Completion, certificates, and counting
+The browser checks assessment criteria. Scores, answer choices, written work and certificate names are not sent to the progress function. In-progress responses last for the current page session. The service receives course version and step number with the anonymous session. The table stores user ID, latest step, and final UTC date. The certificate is a course completion record. It does not provide independent identity or server-side grade verification. The separate beta survey evaluated the earlier release.
 
-Learners complete K1, K2, K3, and K4 in order. To complete a module they move the replay, view the AI output at or after the incident, and submit both self-checks. Participation counts regardless of the selected answer. The home page and direct module links observe the same sequence. Complete the opening investigation before entering K1. Return home at any time to resume at the current step. Earlier activities close when the learner advances.
+## Maintenance
 
-At 4 of 4, the session enters the module completion count and unlocks the final investigation. Mark a moment, select a response, explain the evidence, and choose confidence. Select **Finish course and get certificate**, enter an optional name locally, and select **Print / save as PDF**. The date is the first completion date. The pre-task and post-task are required. Written feedback and the business enquiry are optional. Written answers stay in the tab. The beta-tester survey is still to be linked.
+- index.html loads the scripts and stylesheet. Increment version query strings after changing cached assets.
+- cases.js holds the lessons, traces, assessment items, and supplementary activities.
+- records.js contains the original 14 maritime and 17 plant observations. See Sources and digital twins for the pinned repository links.
+- app.js handles navigation, replay, questions, feedback, completion criteria, notes and printing.
+- progress.js manages saved steps, synchronisation and retries. config.js selects the connected project and version.
+- style.css includes mobile and print layouts. supabase-client.js is the bundled SDK. See THIRD-PARTY.txt.
 
-## Activate the private counter
+K1 and K3 use authored teaching material. K2 revisits a second drop in the existing recording. The request/reply options are hypothetical checks. The independent K3 network and the second K4 incident are explicitly authored. The recorded K4 example distinguishes the recommendation from approval and execution. No packet capture or firewall log has been added.
 
-With empty settings the site runs in local practice mode. Practice progress is stored separately and does not enter the pilot count. Configure the counter before inviting pilot participants.
-
-1. Create a Supabase project. In its Authentication settings enable **Allow anonymous sign-ins**. Learners can then use a session without completing a registration form.
-2. Open the project's **SQL Editor**. Run the entire [schema.sql](supabase/schema.sql) once as the project owner. This creates a private progress table and a function that advances one module at a time. The function must be exposed through the default public Data API schema.
-3. Open [config.js](config.js). Enter the project's HTTPS URL (without a trailing slash) and its public **publishable** key beginning with `sb_publishable_`. Keep administrative credentials private. Leave the course version at `pilot-v3` for this release.
-4. Upload the extracted files and folders alongside `index.html` and commit to `main`. Under **Settings → Pages**, select **Deploy from a branch**, **main**, and **/(root)**. Open the course and look for the connected-pilot status. Test all four modules in a separate test project before collecting pilot data.
-5. To see the total, run the following in the project's SQL Editor. The total is private and updates after successful completion of all four modules.
-
-```sql
-select count(*) as completed_all_four
-from cyber_twin.course_progress_v3
-where version = 'pilot-v3' and last_step >= 5;
-```
-
-One row represents one anonymous Supabase user for one course version. Revisits, duplicate submissions, and certificate reprints preserve the total. Returning in the same browser normally resumes the same session. Clearing browser data or switching devices can create a new identity. The count measures browser-based completions and does not verify unique people. The backend checks sequence; it relies on the course interface to report participation.
-
-In connected mode, the next stage and certificate unlock after the server acknowledges progress. If a submission fails, keep the browser data, reconnect, and use **Retry**. A pending submission is retried on return. Completing a module transmits its ordinal and course version under the anonymous session. The server retains the highest consecutive completed stage, the session user ID, and the completion date. Certificate names, question responses, and confidence ratings stay outside the progress table. Hosting and authentication services may maintain their own operational logs.
-
-## Supporting files
-
-| File | Role |
-| --- | --- |
-| [config.js](config.js) | Public connection settings and course version. |
-| [progress.js](progress.js) | Manages local practice, anonymous sessions, server acknowledgement, and retries. |
-| [supabase-client.js](supabase-client.js) | Bundled Supabase browser client, version 2.119.2. |
-| [supabase/schema.sql](supabase/schema.sql) | Installs the private table and the authenticated progress function. |
-| [THIRD-PARTY.txt](THIRD-PARTY.txt) | Notices for the bundled client and its dependencies. |
-
-To preview the local practice edition, extract the package and open `index.html`. The target of 30 minutes for the complete pilot still needs checking with a first-time learner.
-
-[Supabase anonymous sign-ins](https://supabase.com/docs/guides/auth/auth-anonymous) · [API keys](https://supabase.com/docs/guides/api/api-keys)
-
-### Upgrading from v2
-
-Run the bundled v3 SQL before deploying. Copy your existing project URL and public publishable key into the new config.js. This release uses separate v3 progress records because the required entry and exit activities have changed. Existing v2 records are preserved. To count full six-step finishes, use the same query with last_step = 6.
+For local practice, use a separate copy with both connection fields empty and serve it on localhost. Keep the connected settings in the published version. An offline preview uses separate storage.
