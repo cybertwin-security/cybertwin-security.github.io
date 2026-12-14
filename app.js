@@ -193,8 +193,32 @@ function network() {
   return `<section class="box"><h2>Follow the level signal</h2><p>Select a component to inspect its dependency. Arrows show the direction of information.</p><div class="flow">${button("sensor", "Level sensor")} → ${button("controller", "Controller")} → ${button("display", "Operator display")}</div><p class="note" id="asset"></p></section>`;
 }
 
+// Shuffle only the display indices. The answer key and course notes use the original indices.
+function optionOrder(question) {
+  const order = question.options.map((_, index) => index);
+  for (let i = order.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [order[i], order[j]] = [order[j], order[i]];
+  }
+  return order;
+}
+
 function checks(c, s) {
-  return `<section class="box"><h2>Check your understanding</h2><p id="score" role="status"></p>${c.checks.map((q, j) => `<fieldset><legend>${j + 1}. ${q.prompt}</legend>${q.options.map((o, i) => `<label><input type="radio" name="q${j}" value="${i}" ${s.answers[j] === i ? "checked" : ""}> ${o}</label>`).join("")}${button("check" + j, "Check answer")}<div aria-live="polite" id="result${j}"></div></fieldset>`).join("")}</section>`;
+  s.optionOrders ??= c.checks.map(optionOrder);
+  const questions = c.checks.map((question, j) => {
+    const choices = s.optionOrders[j].map(i => {
+      const checked = s.answers[j] === i ? "checked" : "";
+      return `<label><input type="radio" name="q${j}" value="${i}" ${checked}> ${question.options[i]}</label>`;
+    });
+    return `<fieldset>
+      <legend>${j + 1}. ${question.prompt}</legend>
+      ${choices.join("")}
+      ${button("check" + j, "Check answer")}
+      <div aria-live="polite" id="result${j}"></div>
+    </fieldset>`;
+  });
+  return `<section class="box"><h2>Check your understanding</h2>
+    <p id="score" role="status"></p>${questions.join("")}</section>`;
 }
 
 function exercise(k) {

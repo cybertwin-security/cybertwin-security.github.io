@@ -51,23 +51,19 @@ const cases = {
     ai: (r) =>
       r[0] < 8
         ? "K1 · Below the illustrative alert threshold."
-        : "K1 · Unusual sensor relationship. The example score crosses 0.6 at 8 s.",
+        : "K1 · AI alert raised at 8 s. The anomaly score exceeded the illustrative threshold of 0.6.",
     checks: [
       quiz(
-        "When does the heading first change?",
-        ["At 0 s", "At 7 s", "At 10 s"],
+        "In the instrument replay, when does the reported heading first change?",
+        ["At 6 s", "At 7 s", "At 8 s"],
         1,
-        "At 7 s the heading jumps from 90° to 112°. The turn-rate reading stays at zero.",
+        "At 6 s the heading is still 90°. At 7 s it reads 112°, while the reported turn rate remains zero.",
       ),
       quiz(
-        "What can you conclude from the alert?",
-        [
-          "A cyberattack is certain.",
-          "The wind explains both readings.",
-          "The readings disagree. Check an independent heading observation.",
-        ],
+        "Select “Reveal AI output” and play to the end. Which conclusion do the two traces and the K1 alert support?",
+        ["The ship turned east.", "The gust caused a turn.", "The readings conflict."],
         2,
-        "Both a faulty sensor and false reporting could produce this disagreement. The weather note alone cannot explain the flat turn-rate trace.",
+        "The heading changes while the turn rate stays at zero. The weather note records a gust, but the cause of the discrepancy remains uncertain.",
       ),
     ],
   },
@@ -106,24 +102,16 @@ const cases = {
         : "T0814 · denial of service (a service becomes unavailable)."),
     checks: [
       quiz(
-        "What happens at about 2.4 s?",
-        [
-          "Both values double.",
-          "Pump speed reads zero while flow remains near 8.5.",
-          "Flow falls to zero.",
-        ],
+        "According to the instrument replay, what happens at about 2.4 s?",
+        ["Both readings fall to zero.", "Only pump speed reaches zero.", "Flow stops while speed holds steady."],
         1,
-        "The two readings behave differently. Fluid inertia, measurement timing, or a reporting problem deserve investigation.",
+        "At 2.38 s the reported speed is zero and flow remains near 8.5. Measurement timing, fluid inertia, and reporting faults are possible explanations.",
       ),
       quiz(
-        "K2 suggests denial of service around 6.5 s. How strong is the evidence?",
-        [
-          "The displayed traces establish the attack technique.",
-          "K2 has proved the pump stopped.",
-          "The class is a hypothesis. Look for independent service-status evidence.",
-        ],
+        "Reveal the AI output and read the K2 entry in the incident history at 6.48 s. Which check would best test the proposed denial-of-service explanation?",
+        ["Compare the two pump-speed drops.", "Review the ship’s navigation speed.", "Check for timely replies."],
         2,
-        "K2 classifies these observations as T0814. The archived run label describes T0831 and T0856. A run label covers a whole experiment and gives limited evidence about an individual instant.",
+        "A request log can show whether a service replied. Pump speed and ship speed alone cannot establish service availability.",
       ),
     ],
   },
@@ -162,24 +150,16 @@ const cases = {
         : "K3 · Illustrative risk 8/10. Both the controller and the operator display depend on the disputed signal.",
     checks: [
       quiz(
-        "Why does the flat level trace deserve attention?",
-        [
-          "Every constant reading indicates an attack.",
-          "It departs from the filling baseline while pressure continues to rise.",
-          "A higher pressure always means a cyberattack.",
-        ],
+        "Play the instrument replay to the end. How do level and pressure change after 6 s?",
+        ["Both traces level off together.", "Level stalls as pressure keeps rising.", "Pressure falls as level rises."],
         1,
-        "The relationship breaks down during this particular filling phase. A maintenance hold or false reporting could produce that pattern.",
+        "Level stays at 50% while pressure continues to rise. A maintenance hold or a reporting fault could produce this pattern.",
       ),
       quiz(
-        "The risk rises to 8/10. What does it express?",
-        [
-          "The potential consequence of trusting this signal.",
-          "An 80% probability of an attack.",
-          "Eight compromised devices.",
-        ],
+        "Reveal the AI output and advance to 8 s. According to the risk score definition in “Learn first”, what does the K3 score of 8/10 describe?",
+        ["The impact of trusting the signal", "The likelihood of an attack", "The number of affected devices"],
         0,
-        "A controller could continue filling on the strength of a stale level reading. The risk score describes potential impact. Verify the maintenance record to assess the cause.",
+        "The controller may continue filling on the basis of a stale reading. The risk score describes potential consequences.",
       ),
     ],
   },
@@ -223,24 +203,16 @@ const cases = {
         : "K4 · At 8 s the model proposed opening a safety valve. The logged final action required human approval. K2 reported a combined control/setting-change class with 52% confidence.",
     checks: [
       quiz(
-        "Which initial response is best supported?",
-        [
-          "Authorise the valve action solely from the score.",
-          "Escalate for human review and request independent pressure evidence.",
-          "Close the incident because pressure changes gradually.",
-        ],
+        "Advance to 8 s and reveal the AI output. Given the severity and approval requirement in the incident history, which response is best supported?",
+        ["Approve the action immediately.", "Escalate and verify the pressure.", "Close the alert and monitor the trend."],
         1,
-        "At 8 s the mismatch passes 0.5 and logged severity rises to 9.5. The logged decision requests human approval. The proposed physical action requires an independent assessment.",
+        "The mismatch exceeds 0.5 and severity rises to 9.5/10. Human approval is required. An independent pressure reading would help assess the proposal.",
       ),
       quiz(
-        "After the operator report, what supports your decision?",
-        [
-          "The report confirms a cyberattack.",
-          "A requested reading is sufficient confirmation.",
-          "Keep the escalation open and challenge immediate action pending corroboration.",
-        ],
+        "Read the operator report at 12 s in the incident history. What is the status of the independent pressure reading?",
+        ["The operator confirmed the reading.", "The operator cancelled the request.", "The reading is still pending."],
         2,
-        "The pressure trace is rising, while the model’s logged diagnosis calls the pressure low. A trend describes change over time. Its absolute significance requires operating context and corroboration.",
+        "The operator requested a reading and is awaiting the result. Keep the escalation open pending corroboration.",
       ),
     ],
   },
@@ -368,114 +340,82 @@ const lessons = {
 // Each module has five scored items. Independent explanations are ungraded.
 cases.k1.checks.push(
   quiz(
-    "A heading changes by 12° in six seconds. What average turn rate would support that observation?",
+    "Using the method in the worked example, what is the average turn rate for a 12° change in six seconds?",
     ["2°/s", "6°/s", "12°/s"],
     0,
-    "Divide the change in heading by the elapsed time. A turn of 12° over six seconds averages 2°/s.",
+    "Divide 12° by six seconds. The average turn rate is 2°/s.",
   ),
   quiz(
-    "Which record would establish that a change of direction was requested?",
-    ["A heading trace", "A weather note", "A time-stamped turn command"],
+    "Which type of record from “Learn first” would establish that someone requested a turn?",
+    ["A recorded change in heading", "A time-stamped bridge weather entry", "A logged turn command"],
     2,
-    "A command records a request. A separate observation is needed to establish what the vessel did.",
+    "A command records a request. The heading trace records reported motion. A weather entry supplies context.",
   ),
   quiz(
-    "How does the example alert relate to the first changed heading sample?",
-    ["It comes one second later.", "They coincide.", "It precedes the change."],
+    "Select “Reveal AI output” and play to the end. Compare the alert time in the incident history with the first heading change on the graph. When did K1 raise the alert?",
+    ["One second later", "At the same time", "One second earlier"],
     0,
-    "The first changed heading is at 7 s. The illustrative detector flags it at 8 s. An alert time and an event time can differ.",
+    "The first changed heading appears at 7 s. The incident history records the K1 alert at 8 s, one second later.",
   ),
 );
 cases.k2.checks.push(
   quiz(
-    "What does the recording show at 6.48 s?",
-    [
-      "Pump speed still reads zero.",
-      "The flow reading disappears.",
-      "Pump speed has recovered and the classifier now suggests denial of service.",
-    ],
+    "Move the replay cursor to 6.48 s and select “Reveal AI output”. Which pump reading and classification appear together?",
+    ["Zero speed, normal class", "Zero speed, denial of service", "Restored speed, denial of service"],
     2,
-    "Pump speed recovers at 5.4 s. The classifier first reports T0814 at 6.48 s. The timing alone cannot establish causation.",
+    "Pump speed recovers at 5.4 s. K2 first reports T0814 at 6.48 s. The timing alone cannot establish causation.",
   ),
   quiz(
-    "Which observation best distinguishes a reported zero from a missing reply?",
-    [
-      "A time-stamped reply containing zero",
-      "A screenshot of the zero",
-      "A second copy of the classification",
-    ],
+    "In the worked example, which record distinguishes a newly reported zero from a missing reply?",
+    ["A time-stamped reply reporting zero", "A screenshot of the zero reading", "A stored copy of the pump reading"],
     0,
-    "A fresh reply establishes that a message arrived for that request. The display may retain an earlier value.",
+    "A fresh reply matched to the request establishes that a message arrived. A display may retain an earlier value.",
   ),
   quiz(
-    "A fresh request times out. What can you infer?",
-    [
-      "The motor stopped.",
-      "No timely reply arrived. Several causes remain possible.",
-      "The timeout establishes malicious interference.",
-    ],
+    "Suppose a request for the latest reading times out. What does the timeout establish?",
+    ["The pump has stopped.", "No reply arrived in time.", "The service was deliberately disabled."],
     1,
-    "A timeout can accompany a connection fault, congestion, or service disruption. Investigate the cause separately.",
+    "A connection fault, congestion, or a service disruption could all delay a reply. The timeout alone cannot establish the cause.",
   ),
 );
 cases.k3.checks.push(
   quiz(
-    "Which is the first sample below the reference level?",
-    ["6 s", "7 s", "8 s"],
+    "Tick “Compare with normal” and step through the replay. When does the measured level first fall below the dashed reference?",
+    ["At 6 s", "At 7 s", "At 8 s"],
     1,
     "Both levels are 50% at 6 s. At 7 s the reference reaches 51% and the reported level stays at 50%.",
   ),
   quiz(
-    "A maintenance check was scheduled. Which evidence would best establish whether the level signal was held?",
-    [
-      "Another copy of the schedule",
-      "The risk score",
-      "A time-stamped maintenance record showing the hold interval",
-    ],
+    "Read the maintenance record at 10 s in the incident history. Which additional record would establish whether the signal was held during filling?",
+    ["A copy of the planned work order", "The risk score during filling", "A log of actual hold times"],
     2,
-    "A scheduled task may be delayed or cancelled. Compare the recorded hold interval with the observed discrepancy.",
+    "The entry confirms that work was scheduled. Compare the actual hold interval with the time of the discrepancy.",
   ),
   quiz(
-    "Which evidence could independently corroborate a sensor reading?",
-    [
-      "A separately calibrated gauge with its own sensing element",
-      "An archive of the same signal",
-      "A second display connected to the same controller",
-    ],
+    "Inspect the second network under “Trace a second measurement”. Which source could independently check the pressure transmitter?",
+    ["The separate local gauge", "The controller’s value", "The historian’s stored reading"],
     0,
-    "Independence depends on the measurement source. Several copies can propagate one error.",
+    "The historian and controller share the same transmitter. The local gauge has its own sensing element.",
   ),
 );
 cases.k4.checks.push(
   quiz(
-    "Which record would most directly establish the valve’s physical position?",
-    [
-      "The model proposal",
-      "The request for approval",
-      "An independent position measurement after the proposal",
-    ],
+    "Which record would most directly establish the valve’s physical position after the recommendation?",
+    ["A record of operator approval", "The model’s proposed response", "An independent position reading"],
     2,
-    "A time-stamped position observation can verify the physical state. Approval and recommendation records document decisions.",
+    "A time-stamped position measurement can verify the physical state. A proposal or approval alone cannot establish execution.",
   ),
   quiz(
-    "Between 7 and 8 s, what changes in the recorded decision?",
-    [
-      "It changes from no action to a request for human approval.",
-      "It confirms a completed intervention.",
-      "It closes the incident.",
-    ],
+    "With AI output visible, step from 7 s to 8 s. What does the decision log report at 8 s?",
+    ["Human approval is required.", "The intervention is complete.", "The incident is closed."],
     0,
-    "The mismatch rises from about 0.423 to 0.544. The log changes to REQUIRE_HUMAN_APPROVAL.",
+    "At 7 s the log records no action. At 8 s it requests human approval. The proposed action still requires review.",
   ),
   quiz(
-    "Can a rising pressure still be below its expected operating range?",
-    [
-      "No, a rise establishes high pressure.",
-      "Yes. Compare its value with the range for the current operating state.",
-      "Only if the classifier is certain.",
-    ],
+    "The pressure graph shows a rising trend. What else do you need to decide whether the pressure is unusually low?",
+    ["The direction of the trend", "The expected pressure range", "The time since the alert was raised"],
     1,
-    "The trend describes direction. An operating range supplies the reference needed to interpret the value.",
+    "A reading can rise while remaining below its expected range. Compare it with the range for the current operating state.",
   ),
 );
 
